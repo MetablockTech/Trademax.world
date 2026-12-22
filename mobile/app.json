@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "TradeMaxPro",
+    "slug": "forexmt5",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "forexmt5",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.forexmt5.app",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Unlock the trading terminal with Face ID.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.forexmt5.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1C4FD6"
+      },
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.USE_BIOMETRIC"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Attach a screenshot of your payment as proof of a deposit.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "extra": {
+      "apiBaseUrl": "http://10.0.2.2:5080",
+      "wsUrl": "ws://10.0.2.2:5080/ws",
+      "enableMockFeed": false
+    },
+    "icon": "./assets/icon.png"
+  }
+}

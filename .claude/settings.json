@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node src/utils/checkInstruments.js)",
+      "Bash(npx vite *)",
+      "Bash(node src/utils/testRouting.js)",
+      "Bash(npm run *)",
+      "Bash(xargs -n1 basename)",
+      "Bash(sed -n '/const BROKER = {/,/};/p' src/brokers/constants.js)",
+      "Bash(sed -n '/const MARKET = {/,/};/p' src/brokers/constants.js)",
+      "Bash(sed -n '/AUTH_MODE = {/,/};/p' src/brokers/constants.js)",
+      "Bash(node -e ' *)",
+      "Bash(node -e 'const b=require\\(\"./src/brokers\"\\); console.log\\(\"brokers module OK\"\\);')",
+      "Bash(node tests/broker.test.js)",
+      "Bash(node -e 'require\\(\"./src/brokers\"\\); require\\(\"./src/routes/brokerLogin\"\\); require\\(\"./src/services/broker/brokerLogin.service\"\\); console.log\\(\"backend OK\"\\);')",
+      "Bash(node -e 'require\\(\"./src/controllers/brokerLoginController.js\"\\); console.log\\(\"controller OK\"\\);')",
+      "Bash(node -e \"try{require.resolve\\('cookie-parser'\\);console.log\\('cookie-parser INSTALLED'\\)}catch\\(e\\){console.log\\('NOT installed'\\)}\")",
+      "Bash(DHAN_OAUTH_CLIENT_ID=test DHAN_OAUTH_CLIENT_SECRET=test node -e ' *)",
+      "Bash(COINBASE_OAUTH_CLIENT_ID=x COINBASE_OAUTH_CLIENT_SECRET=y BINANCE_OAUTH_CLIENT_ID=x BINANCE_OAUTH_CLIENT_SECRET=y node -e ' *)",
+      "WebFetch(domain:metaapi.cloud)",
+      "WebSearch",
+      "WebFetch(domain:www.api2trade.com)",
+      "WebFetch(domain:www.softwaresuggest.com)",
+      "Bash(rm -f config.js MetaApiClient.js mappers.js PepperstoneAdapter.js auth/PepperstoneAuthProvider.js)",
+      "Bash(rmdir auth *)",
+      "WebFetch(domain:smartapi.angelone.in)",
+      "WebFetch(domain:docs.openalgo.in)"
+    ]
+  }
+}

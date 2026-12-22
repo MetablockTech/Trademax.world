@@ -1,0 +1,45 @@
+{
+  "name": "forexmt5-backend",
+  "version": "1.0.0",
+  "description": "Trading Platform Backend - Hybrid Exchange + Broker (MERN)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "node tests/optionChain.test.js",
+    "test:broker": "node tests/broker.test.js",
+    "seed": "node src/utils/seed.js",
+    "seed:prod": "node src/utils/seedProd.js",
+    "seed:candles": "node src/utils/seedCandles.js",
+    "backfill": "node src/utils/backfillAccounts.js",
+    "fix:feeds": "node src/utils/fixExternalFeeds.js",
+    "fix:wallets": "node src/utils/fixWallets.js"
+  },
+  "dependencies": {
+    "@sentry/node": "^10.52.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "decimal.js": "^10.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "ioredis": "^5.4.1",
+    "jsonwebtoken": "^9.0.2",
+    "metaapi.cloud-sdk": "^29.3.3",
+    "mongoose": "^8.6.1",
+    "morgan": "^1.10.0",
+    "nodemailer": "^6.9.14",
+    "otplib": "^12.0.1",
+    "prom-client": "^15.1.3",
+    "qrcode": "^1.5.4",
+    "razorpay": "^2.9.4",
+    "uuid": "^10.0.0",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

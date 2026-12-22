@@ -1,0 +1,100 @@
+# Production-style compose for self-hosted EC2 deploy.
+#
+# Three containers:
+#   mongo    : MongoDB 7, internal-only (no public port)
+#   backend  : Node API + WebSocket on internal port 5000
+#   admin    : nginx serving the admin SPA bundle on internal port 80
+#
+# Trading happens in the mobile app; the web trading client was removed
+# (2026-11-26). The backend itself answers a site's root and the pages
+# emailed links open (routes/sitePages).
+#
+# Each container binds to 127.0.0.1:<host-port> ONLY (or no port at all
+# for mongo) — so only the host's nginx (TLS terminator) can reach them.
+# No port is exposed to the internet directly; the EC2 security group
+# only needs 80 + 443 + 22.
+services:
+  mongo:
+    image: mongo:7
+    container_name: fx-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      # The database itself. `docker compose down -v` DELETES it.
+      - mongo-data:/data/db
+      # Backups: scripts/backup-mongo.sh streams mongodump out of this
+      # container into ./mongo-backups on the host (it creates the folder;
+      # gitignored). Mounted here too so an archive can be read in place:
+      # mongorestore --archive=/backups/<file>. Runbook:
+      # docs/runbooks/backup-restore.md
+      - ./mongo-backups:/backups
+    # No `ports:` block — Mongo is only reachable on the internal
+    # compose network. Backend connects via hostname `mongo:27017`.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  backend:
+    build:
+      context: ./backend
+    image: fx-backend:latest
+    container_name: fx-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "127.0.0.1:5080:5000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      # Inside the container the API listens on $PORT (5000 from the
+      # Dockerfile / backend/.env); 5080 is only the host-side mapping.
+      test: ["CMD-SHELL", "wget -qO- http://localhost:$${PORT:-5000}/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  admin:
+    build:
+      # VITE_* are BUILD args, compiled into the bundle. Origin-relative by
+      # default, so the bundle talks to whatever host served it and moving
+      # domains needs no rebuild. Set PUBLIC_API_URL in the deploy .env only
+      # if the API genuinely lives somewhere else.
+      context: ./admin
+      args:
+        VITE_API_URL: ${PUBLIC_API_URL:-/api}
+        VITE_BASE: /admin/
+    image: fx-admin:latest
+    container_name: fx-admin
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8092:80"
+    depends_on:
+      - backend
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+volumes:
+  mongo-data:

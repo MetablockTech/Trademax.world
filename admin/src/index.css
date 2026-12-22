@@ -1,0 +1,273 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CSS variables drive all surface + text colors. Single root block here
+   defines the dark palette (the admin's only theme for now). */
+:root {
+  --color-bg-dark: 15 15 18;
+  --color-bg-card: 26 26 31;
+  --color-bg-panel: 31 31 37;
+  --color-bg-hover: 42 42 48;
+  --color-bg-sidebar: 10 10 13;
+  --color-border-dark: 45 45 52;
+  --color-border-subtle: 31 31 37;
+  --color-text-primary: 255 255 255;
+  --color-text-secondary: 176 176 184;
+  --color-text-muted: 110 110 120;
+}
+
+/* Brand colours — the `primary-*` palette and the accent (tailwind.config.js).
+   These are the platform's own (the yellow); a site's colours from Admin →
+   CMS Pages → Footer Settings replace them at runtime as inline variables on
+   <html> (utils/brandTheme.js), so with none set nothing changes. */
+:root {
+  --color-primary-50: 255 252 229;   /* #FFFCE5 */
+  --color-primary-100: 255 247 178;  /* #FFF7B2 */
+  --color-primary-200: 255 239 128;  /* #FFEF80 */
+  --color-primary-300: 255 231 77;   /* #FFE74D */
+  --color-primary-400: 255 222 38;   /* #FFDE26 */
+  --color-primary-500: 252 213 53;   /* #FCD535 */
+  --color-primary-600: 230 191 31;   /* #E6BF1F */
+  --color-primary-700: 184 152 21;   /* #B89815 */
+  --color-primary-800: 138 114 15;   /* #8A720F */
+  --color-primary-900: 92 76 10;     /* #5C4C0A */
+  --color-primary-hi: 255 231 77;    /* button / active-link gradient highlight */
+  --color-on-primary: 17 24 39;      /* #111827 — text on a primary fill */
+  --color-primary-text-light: 161 98 7;  /* #A16207 — primary as text on light surfaces */
+  --color-primary-text-dark: 252 213 53; /* primary as text on dark surfaces */
+  --color-accent: 252 213 53;        /* teal-accent / border-accent */
+  --color-accent-dark: 138 114 15;
+  --color-on-accent: 17 24 39;
+  --color-accent-text-light: 161 98 7;
+  --color-accent-text-dark: 252 213 53;
+}
+
+/* Light theme — activated by data-theme="light" on <html>. Every surface/text
+   color is variable-driven, so flipping these swaps the whole admin. */
+:root[data-theme='light'] {
+  --color-bg-dark: 244 246 249;
+  --color-bg-card: 255 255 255;
+  --color-bg-panel: 248 250 252;
+  --color-bg-hover: 238 242 247;
+  --color-bg-sidebar: 255 255 255;
+  --color-border-dark: 224 229 236;
+  --color-border-subtle: 237 240 245;
+  --color-text-primary: 17 24 39;
+  --color-text-secondary: 71 85 105;
+  --color-text-muted: 100 116 139; /* slate-500 — #94A3B8 was too faint on white */
+}
+
+/* The admin was built dark-first, so ~280 places hard-code `text-white` (fine on
+   dark, invisible on light cards). In light mode remap it to the primary text
+   colour so nothing disappears. Escape hatch: add `keep-white` to any element
+   that genuinely must stay white (e.g. text on a solid coloured chip). */
+:root[data-theme='light'] .text-white:not(.keep-white) { color: rgb(var(--color-text-primary)); }
+/* Same for the pure-white surface/border utilities used as dark-mode accents. */
+:root[data-theme='light'] .border-white\/10 { border-color: rgb(var(--color-border-dark)); }
+/* Solid coloured buttons keep white text (the remap above would darken it). */
+:root[data-theme='light'] .btn-bull,
+:root[data-theme='light'] .btn-bear { color: #FFFFFF !important; }
+
+/* ── Light-mode remap of hard-coded Tailwind gray/accent utilities ─────────
+   Dark-first: hundreds of places use standard grays (text-gray-100..400 for
+   text, bg/border-gray-500..700 for dark chips) + light accents (emerald/
+   rose-300). Those read on dark cards but wash out — or stay dark — on light.
+   Remap to the theme tokens so light mode is readable + consistent. gray-500/
+   600 text is left alone (already readable on white). */
+:root[data-theme='light'] .text-gray-100,
+:root[data-theme='light'] .text-gray-200 { color: rgb(var(--color-text-primary)); }
+:root[data-theme='light'] .text-gray-300,
+:root[data-theme='light'] .text-gray-400 { color: rgb(var(--color-text-secondary)); }
+
+/* Dark gray SURFACES (chips/badges) → light surface so they don't stay dark. */
+:root[data-theme='light'] .bg-gray-500,
+:root[data-theme='light'] .bg-gray-500\/15,
+:root[data-theme='light'] .bg-gray-600,
+:root[data-theme='light'] .bg-gray-600\/30,
+:root[data-theme='light'] .bg-gray-700,
+:root[data-theme='light'] .bg-gray-700\/70 { background-color: rgb(var(--color-bg-hover)); }
+
+/* Dark gray BORDERS → subtle light border. */
+:root[data-theme='light'] .border-gray-500\/30,
+:root[data-theme='light'] .border-gray-600 { border-color: rgb(var(--color-border-dark)); }
+
+/* Light accent text (P&L greens/reds) → darker shades that read on white. */
+:root[data-theme='light'] .text-emerald-300,
+:root[data-theme='light'] .text-green-300 { color: #059669; }  /* emerald-600 */
+:root[data-theme='light'] .text-rose-300,
+:root[data-theme='light'] .text-red-300 { color: #DC2626; }    /* red-600 */
+
+/* Brand yellow/amber TEXT is ~1.4:1 on white (invisible). In light mode use a
+   readable dark gold so eyebrows / role labels / accents stay on-brand but
+   legible. (Yellow used as a background — sidebar active, logo — is untouched.)
+   The primary's text shade is a variable: a site's own colour gets the nearest
+   shade of it that reads on white (utils/brandTheme.js). */
+:root[data-theme='light'] .text-primary-300,
+:root[data-theme='light'] .text-primary-400,
+:root[data-theme='light'] .text-primary-500,
+:root[data-theme='light'] .text-primary-600 { color: rgb(var(--color-primary-text-light)); }
+:root[data-theme='light'] .text-amber-300,
+:root[data-theme='light'] .text-amber-400,
+:root[data-theme='light'] .text-amber-500,
+:root[data-theme='light'] .text-yellow-200,
+:root[data-theme='light'] .text-yellow-300,
+:root[data-theme='light'] .text-yellow-400 { color: #A16207; } /* yellow-700 — readable gold */
+
+/* ── A site's own brand colours (utils/brandTheme.js marks <html>) ─────────
+   Scoped to data-brand-* so the default look is untouched. Any colour can be
+   picked, so readability is computed, not assumed:
+   - as TEXT on dark surfaces the colour becomes its nearest readable shade
+     (a navy brand would vanish on the dark cards);
+   - text sitting ON a solid fill takes dark ink or white by contrast, whatever
+     colour class the page hard-coded for the yellow. */
+:root[data-brand-primary]:not([data-theme='light']) .text-primary-300,
+:root[data-brand-primary]:not([data-theme='light']) .text-primary-400,
+:root[data-brand-primary]:not([data-theme='light']) .text-primary-500,
+:root[data-brand-primary]:not([data-theme='light']) .text-primary-600,
+:root[data-brand-primary]:not([data-theme='light']) .chip-primary { color: rgb(var(--color-primary-text-dark)); }
+:root[data-brand-primary][data-theme='light'] .chip-primary { color: rgb(var(--color-primary-text-light)); }
+:root[data-brand-accent]:not([data-theme='light']) .text-teal-accent { color: rgb(var(--color-accent-text-dark)); }
+:root[data-brand-accent][data-theme='light'] .text-teal-accent { color: rgb(var(--color-accent-text-light)); }
+:root[data-brand-primary][data-theme] .bg-primary-400.text-white,
+:root[data-brand-primary][data-theme] .bg-primary-500.text-white,
+:root[data-brand-primary][data-theme] .bg-primary-600.text-white,
+:root[data-brand-primary][data-theme] .bg-primary-400.text-bg-dark,
+:root[data-brand-primary][data-theme] .bg-primary-500.text-bg-dark,
+:root[data-brand-primary][data-theme] .bg-primary-600.text-bg-dark,
+:root[data-brand-primary][data-theme] .bg-primary-500.text-black { color: rgb(var(--color-on-primary)); }
+:root[data-brand-accent][data-theme] .bg-teal-accent.text-bg-dark { color: rgb(var(--color-on-accent)); }
+
+@layer base {
+  body {
+    @apply bg-bg-dark text-text-primary antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  * { box-sizing: border-box; }
+  .font-mono, code { font-family: 'JetBrains Mono', monospace; font-feature-settings: 'tnum'; }
+}
+
+@layer components {
+  .card {
+    @apply bg-bg-card border border-border-dark rounded-lg;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+  .panel { @apply bg-bg-panel border border-border-dark rounded-xl; }
+
+  .btn { @apply inline-flex items-center justify-center px-4 py-2 rounded-md font-semibold text-sm transition-all duration-150; }
+  .btn-primary {
+    @apply btn;
+    color: rgb(var(--color-on-primary));
+    background: linear-gradient(180deg, rgb(var(--color-primary-hi)) 0%, rgb(var(--color-primary-500)) 100%);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(180deg, rgb(var(--color-primary-400)) 0%, rgb(var(--color-primary-600)) 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgb(var(--color-primary-500) / 0.25);
+  }
+  .btn-secondary { @apply btn bg-bg-hover hover:bg-bg-panel text-text-primary border border-border-dark; }
+  .btn-bull { @apply btn text-white; background: linear-gradient(180deg, #00E676 0%, #00C853 100%); }
+  .btn-bear { @apply btn text-white; background: linear-gradient(180deg, #FF5C8A 0%, #FF3D71 100%); }
+  .btn-ghost { @apply btn bg-transparent border border-border-dark hover:border-primary-500 hover:bg-bg-hover text-text-secondary hover:text-text-primary; }
+
+  .input {
+    @apply w-full px-3 py-2.5 bg-bg-dark border border-border-dark rounded-md text-sm text-text-primary placeholder-text-muted focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/30 transition-all;
+  }
+  .label { @apply block text-xs text-text-secondary mb-1.5 uppercase tracking-wider font-medium; }
+
+  .table-row { @apply border-b border-border-dark hover:bg-bg-hover transition-colors; }
+
+  /* Sidebar nav — matching the client's premium look:
+     sectioned, pill-shaped active state, glowing left tab. */
+  .sidebar-elevated {
+    background: linear-gradient(180deg, rgb(var(--color-bg-sidebar)) 0%, rgb(var(--color-bg-dark)) 100%);
+    box-shadow: inset 0 1px 0 rgb(var(--color-primary-500) / 0.25);
+  }
+  .sidebar-link {
+    @apply relative flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-text-secondary transition-colors duration-150;
+  }
+  .sidebar-link:hover { @apply text-text-primary bg-bg-hover; }
+  .sidebar-link-icon { @apply text-text-muted transition-colors duration-150; }
+  .sidebar-link:hover .sidebar-link-icon { color: rgb(var(--color-primary-500)); }
+
+  .sidebar-link-active {
+    color: rgb(var(--color-on-primary)) !important;
+    background: linear-gradient(135deg, rgb(var(--color-primary-hi)) 0%, rgb(var(--color-primary-500)) 100%);
+    box-shadow:
+      0 0 0 1px rgb(var(--color-primary-500) / 0.3),
+      0 4px 14px rgb(var(--color-primary-500) / 0.25);
+    font-weight: 600;
+  }
+  .sidebar-link-active .sidebar-link-icon { color: rgb(var(--color-on-primary)) !important; }
+  .sidebar-link-active:hover {
+    background: linear-gradient(135deg, rgb(var(--color-primary-400)) 0%, rgb(var(--color-primary-600)) 100%);
+  }
+  .sidebar-link-active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 25%;
+    bottom: 25%;
+    width: 3px;
+    background: rgb(var(--color-primary-500));
+    border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 8px rgb(var(--color-primary-500) / 0.7);
+  }
+
+  /* Chips */
+  .chip {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] uppercase font-bold border tracking-wider;
+  }
+  .chip-bull { @apply chip bg-bull/15 text-bull border-bull/30; }
+  .chip-bear { @apply chip bg-bear/15 text-bear border-bear/30; }
+  .chip-warn { @apply chip bg-warn/15 text-warn border-warn/30; }
+  .chip-info { @apply chip bg-info/15 text-info border-info/30; }
+  .chip-primary { @apply chip bg-primary-500/15 text-primary-500 border-primary-500/30; }
+  .chip-muted { @apply chip bg-bg-hover text-text-muted border-border-dark; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgb(var(--color-bg-dark)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--color-border-dark)); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--color-primary-500)); }
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.pulse-live { animation: pulse-slow 2s ease-in-out infinite; }
+
+/* Native date/time pickers — the browser's calendar icon is dark by default
+   and disappears on this dark admin theme. Lighten it so it's clearly visible
+   and obviously clickable. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.9) brightness(1.2);
+  opacity: 0.8;
+  cursor: pointer;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover,
+input[type="month"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* ── CMS rich-text editor + preview prose ─────────────────────────────── */
+.cms-editor:empty:before { content: attr(data-placeholder); color: rgb(var(--color-text-muted)); pointer-events: none; }
+.cms-editor h2, .cms-content h2 { font-size: 1.3rem; font-weight: 700; color: rgb(var(--color-text-primary)); margin: 1rem 0 .5rem; }
+.cms-editor h3, .cms-content h3 { font-size: 1.1rem; font-weight: 600; color: rgb(var(--color-text-primary)); margin: .85rem 0 .4rem; }
+.cms-editor p, .cms-content p { margin: 0 0 .75rem; }
+.cms-editor ul, .cms-content ul { list-style: disc; margin: 0 0 .75rem 1.4rem; }
+.cms-editor ol, .cms-content ol { list-style: decimal; margin: 0 0 .75rem 1.4rem; }
+.cms-editor a, .cms-content a { color: rgb(var(--color-primary-500)); text-decoration: underline; }
+.cms-editor blockquote, .cms-content blockquote { border-left: 3px solid rgb(var(--color-border-dark)); padding-left: .75rem; margin: .75rem 0; color: rgb(var(--color-text-muted)); font-style: italic; }
+.cms-content { color: rgb(var(--color-text-secondary)); line-height: 1.7; }
+.cms-content h1 { font-size: 1.6rem; font-weight: 700; color: rgb(var(--color-text-primary)); margin: 1rem 0 .5rem; }
+.cms-content img, .cms-editor img { max-width: 100%; border-radius: .5rem; margin: .5rem 0; }

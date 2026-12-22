@@ -1,0 +1,19 @@
+{
+  "$comment": "TEMPLATE, not a real broker. `npm run brand:new -- <slug> --name \"Broker Name\" --domain trade.broker.com` copies this folder into brands/<slug>. The icons here are grey 'LOGO' placeholders; replace them with the broker's artwork in each broker's folder (add splash.png for a logo on the splash screen). Fields: mobile/docs/WHITE-LABEL.md.",
+  "template": true,
+  "name": "Example Markets",
+  "slug": "example-markets",
+  "version": null,
+  "scheme": "examplemarkets",
+  "iosBundleIdentifier": "com.examplemarkets.app",
+  "androidPackage": "com.examplemarkets.app",
+  "apiBaseUrl": "https://trade.example.com",
+  "wsUrl": null,
+  "splashBackgroundColor": "#FFFFFF",
+  "adaptiveIconBackgroundColor": "#FFFFFF",
+  "icon": "icon.png",
+  "adaptiveIcon": "adaptive-icon.png",
+  "splash": null,
+  "easProjectId": null,
+  "owner": null
+}

@@ -1,0 +1,80 @@
+# A white-label broker's domain — the same containers as the platform (same
+# backend, same admin build); the backend tells the broker apart by the Host
+# header (resolveTenant), so Host MUST be passed through. Its clients trade in
+# the broker's mobile app, which talks to /api and /ws on this domain.
+#
+# Not used directly: add-broker-domain.sh (repo root) writes it to
+#   /etc/nginx/conf.d/broker-<domain>.conf
+# with __DOMAIN__ filled in, reloads nginx and runs certbot, which adds the
+# 443 / TLS lines in place.
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name __DOMAIN__;
+
+  # File upload size — matches Express's 15 MB cap (KYC docs).
+  client_max_body_size 16M;
+
+  # WebSocket — needs Upgrade + long read timeout for long-lived
+  # ticker / candle / orderbook streams.
+  location /ws {
+    proxy_pass http://127.0.0.1:5080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+  }
+
+  # Razorpay webhook is HMAC-signed by Razorpay; nginx just proxies.
+  # Listed separately so we can change body-size or rate-limits later
+  # without touching the main /api block.
+  location /api/webhooks/razorpay {
+    proxy_pass http://127.0.0.1:5080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  # Everything under /api.
+  location /api/ {
+    proxy_pass http://127.0.0.1:5080;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+  }
+
+  # Admin SPA — Vite bundle built with base=/admin/ so assets resolve
+  # under this prefix. The /admin (no slash) → /admin/ redirect ensures
+  # the SPA's relative asset URLs work on first hit.
+  location = /admin { return 301 /admin/; }
+  location /admin/ {
+    proxy_pass http://127.0.0.1:8092/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  # Everything else — the backend's own pages (routes/sitePages): the landing
+  # page with the app download link, and the verify-email / reset-password
+  # pages that emailed links open. (There is no web trading client.)
+  location / {
+    proxy_pass http://127.0.0.1:5080;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
