@@ -13,6 +13,14 @@
 # for mongo) — so only the host's nginx (TLS terminator) can reach them.
 # No port is exposed to the internet directly; the EC2 security group
 # only needs 80 + 443 + 22.
+#
+# Live on the shared VPS 191.215.59.11 (trademax.world), next to another
+# compose project (uptrade24: tp-* containers on host ports 5000, 5100 and
+# 8081-8084). This project's host ports 5080 / 8092 are free there; the fixed
+# name below keeps its volume (trademax_mongo-data) and network separate,
+# whatever folder it is checked out in.
+name: trademax
+
 services:
   mongo:
     image: mongo:7

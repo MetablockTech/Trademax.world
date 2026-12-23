@@ -47,8 +47,8 @@
       ]
     ],
     "extra": {
-      "apiBaseUrl": "http://10.0.2.2:5080",
-      "wsUrl": "ws://10.0.2.2:5080/ws",
+      "apiBaseUrl": "https://trademax.world",
+      "wsUrl": "wss://trademax.world/ws",
       "enableMockFeed": false
     },
     "icon": "./assets/icon.png"

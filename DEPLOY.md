@@ -1,5 +1,26 @@
 # Manual EC2 Deployment — your-domain.com
 
+## Live server — trademax.world
+
+| | |
+|---|---|
+| Server | VPS 191.215.59.11 (Ubuntu 24.04), shared with another project |
+| Repo checkout | `/home/trademax` (compose project `trademax`) |
+| Containers | `fx-mongo`, `fx-backend` → 127.0.0.1:5080, `fx-admin` → 127.0.0.1:8092 |
+| Host nginx | `/etc/nginx/sites-available/trademax.world` (copy of `nginx/trademax.world.conf`) |
+| DNS | A `@` and A `www` → 191.215.59.11; www redirects to the apex |
+| Env | `/home/trademax/backend/.env` and `/home/trademax/.env` (Mongo root user); exist only on the server, so back them up |
+
+Ports already taken on this box by the other project (`/home/uptrade24`,
+containers `tp-*`, sites uptrade24.com / fundedme.com): 5000, 5100, 8081,
+8082, 8083, 8084. Don't bind anything new to them, and never run
+`docker compose down -v` or `docker system prune -af` in either folder
+without checking what the other project needs.
+
+The checkout on the server is not a git clone, so `deploy.sh`'s `git pull`
+does not work there yet: add a GitHub deploy key and clone, or upload a
+tarball of the repo and run `docker compose up -d --build`.
+
 ## Architecture
 
 ```
