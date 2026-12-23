@@ -66,7 +66,7 @@ never overwrites a broker's files.
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `name` | yes | Display name under the icon (and in-app until the server's brand loads). |
-| `slug` | no (folder name) | Expo / EAS project slug. Must differ from the platform's `forexmt5`. |
+| `slug` | no (folder name) | Expo / EAS project slug. Must differ from the platform's `trademax`. |
 | `version` | no | Marketing version (`1.2.0`). Default: `app.json`'s. Build numbers are EAS's (`appVersionSource: remote`). |
 | `scheme` | yes | Deep-link scheme, lower-case: `acmemarkets` → `acmemarkets://register?ref=CODE`. Unique per broker. |
 | `iosBundleIdentifier` | yes | e.g. `com.acmemarkets.app`. **Cannot change after the first App Store upload.** |

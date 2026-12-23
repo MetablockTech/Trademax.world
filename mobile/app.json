@@ -1,10 +1,10 @@
 {
   "expo": {
     "name": "TradeMaxPro",
-    "slug": "forexmt5",
+    "slug": "trademax",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "forexmt5",
+    "scheme": "trademax",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -17,14 +17,14 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.forexmt5.app",
+      "bundleIdentifier": "com.trademax.app",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Unlock the trading terminal with Face ID.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.forexmt5.app",
+      "package": "com.trademax.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1C4FD6"
@@ -49,8 +49,12 @@
     "extra": {
       "apiBaseUrl": "https://trademax.world",
       "wsUrl": "wss://trademax.world/ws",
-      "enableMockFeed": false
+      "enableMockFeed": false,
+      "eas": {
+        "projectId": "2a4904ef-73d2-4b5b-897d-0df790ff82ca"
+      }
     },
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "owner": "meta-harshjangir"
   }
 }
